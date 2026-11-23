@@ -66,8 +66,8 @@
             background: rgba(26, 28, 44, 0.86);
         }
 
-        /* ================= TEMA: CRISTAL (ICE GLASSMORPHISM) ================= */
-        body.theme-cristal {
+        /* ================= TEMA: FUTBOOL (MESSI) ================= */
+        body.theme-futbool {
             --bg-primary: #0c243c;
             --bg-secondary: rgba(224, 247, 255, 0.14);
             --text-primary: #ffffff;
@@ -80,7 +80,7 @@
             --shadow: 0 8px 32px 0 rgba(0, 180, 255, 0.25);
             background: radial-gradient(circle at top left, #0ea5e9 0%, #0369a1 40%, #082f49 100%) !important;
         }
-        body.theme-cristal .theme-card {
+        body.theme-futbool .theme-card {
             backdrop-filter: blur(18px) saturate(180%);
             -webkit-backdrop-filter: blur(18px) saturate(180%);
             border: 1px solid rgba(255, 255, 255, 0.5) !important;
@@ -229,7 +229,7 @@
             background-color: var(--accent);
             color: #000;
         }
-        body.theme-cristal .accent-bg,
+        body.theme-futbool .accent-bg,
         body.theme-comic .accent-bg {
             color: #fff;
         }
@@ -441,7 +441,7 @@
         #visualizer-stage[data-vis="hacker"]::after{background:repeating-linear-gradient(0deg,rgba(0,255,65,.08) 0 1px,transparent 1px 3px);animation:vis-scan 6s linear infinite}
         #visualizer-stage[data-vis="synthwave"]{background:linear-gradient(#140524,#3b0a5c 70%,#ff71ce44)!important;box-shadow:inset 0 -18px 30px -18px #ff71ce}
         #visualizer-stage[data-vis="synthwave"]::after{background:repeating-linear-gradient(90deg,rgba(1,205,254,.14) 0 1px,transparent 1px 28px);-webkit-mask-image:linear-gradient(transparent 40%,#000);mask-image:linear-gradient(transparent 40%,#000)}
-        #visualizer-stage[data-vis="cristal"]{background:linear-gradient(160deg,rgba(186,230,253,.25),rgba(12,36,60,.55))!important;backdrop-filter:blur(6px)}
+        #visualizer-stage[data-vis="futbool"]{background:linear-gradient(160deg,rgba(56,189,248,.38),rgba(12,36,60,.72)),url('./messi.jpg') center/cover no-repeat!important;backdrop-filter:blur(4px)}
         #visualizer-stage[data-vis="retro"]{background:#1a1c2c!important}
         #visualizer-stage[data-vis="retro"] canvas{image-rendering:pixelated}
         #visualizer-stage[data-vis="comic"]{background:radial-gradient(#00000022 1.5px,transparent 1.6px) 0 0/10px 10px,#fff7b0!important;border:3px solid #000}
@@ -514,8 +514,8 @@
             <button onclick="setTheme('retro')" data-theme-btn="retro" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-bold hover:scale-105 transition flex items-center gap-1.5 bg-[#29366f] text-[#ffcd75]">
                 <img src="./RETRO.jpg" alt="Retro" class="w-4 h-4 rounded-sm object-contain"> Retro
             </button>
-            <button onclick="setTheme('cristal')" data-theme-btn="cristal" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-bold hover:scale-105 transition flex items-center gap-1.5 bg-sky-500/30 text-white border border-sky-300">
-                <img src="./CRISTAL.jpg" alt="Cristal" class="w-4 h-4 rounded-sm object-contain"> Cristal
+            <button onclick="setTheme('futbool')" data-theme-btn="futbool" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-bold hover:scale-105 transition flex items-center gap-1.5 bg-sky-500/30 text-white border border-sky-300">
+                <img src="./messi.jpg" alt="Futbool" class="w-4 h-4 rounded-sm object-cover"> Futbool
             </button>
             <button onclick="setTheme('hacker')" data-theme-btn="hacker" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-bold hover:scale-105 transition flex items-center gap-1.5 bg-black text-[#00ff41] border border-[#00ff41]">
                 <img src="./HACKER.jpg" alt="Hacker" class="w-4 h-4 rounded-sm object-contain"> Hacker
@@ -668,11 +668,11 @@
                     <h3 class="text-lg font-bold">Selecciona un Tema Interactivo Arriba</h3>
                     <p class="text-xs opacity-75 max-w-md leading-relaxed">
                         Cada tema transforma esta zona en una experiencia única:<br>
-                        <strong>Retro:</strong> Aventura de plataformas 8-bit • <strong>Cristal:</strong> Rompe el Hielo • <strong>Hacker:</strong> Terminal de Código y Derrumbe • <strong>Synthwave:</strong> Fuegos Artificiales rítmicos • <strong>Cómic:</strong> Lápiz de Dibujo.
+                        <strong>Retro:</strong> Aventura de plataformas 8-bit • <strong>Futbool:</strong> Estadio y fútbol • <strong>Hacker:</strong> Terminal de Código y Derrumbe • <strong>Synthwave:</strong> Fuegos Artificiales rítmicos • <strong>Cómic:</strong> Lápiz de Dibujo.
                     </p>
                     <div class="flex flex-wrap justify-center gap-2 mt-2">
                         <button onclick="setTheme('retro')" class="px-3 py-1.5 rounded text-xs font-bold bg-[#29366f] text-[#ffcd75]">Probar Aventura Retro</button>
-                        <button onclick="setTheme('cristal')" class="px-3 py-1.5 rounded text-xs font-bold bg-sky-600 text-white">Probar Rompe el Hielo</button>
+                        <button onclick="setTheme('futbool')" class="px-3 py-1.5 rounded text-xs font-bold bg-sky-600 text-white">Probar Futbool</button>
                         <button onclick="setTheme('hacker')" class="px-3 py-1.5 rounded text-xs font-bold bg-black text-[#00ff41] border border-[#00ff41]">Probar Terminal Hacker</button>
                     </div>
                 </div>
@@ -735,16 +735,16 @@
                     </div>
                 </div>
 
-                <!-- 3. TEMA CRISTAL: ROMPE EL HIELO -->
-                <div id="panel-cristal" class="game-panel hidden flex-1 flex flex-col gap-2">
+                <!-- 3. TEMA FUTBOOL -->
+                <div id="panel-futbool" class="game-panel hidden flex-1 flex flex-col gap-2">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <img src="./CRISTAL.jpg" alt="Tema Cristal" class="w-9 h-9 rounded-lg object-contain border border-white/40 bg-white/10">
+                            <img src="./messi.jpg" alt="Tema Futbool" class="w-9 h-9 rounded-lg object-cover border border-white/40 bg-white/10">
                             <div>
                                 <h3 class="text-sm font-bold flex items-center gap-1.5">
-                                    <i class="fa-regular fa-snowflake text-sky-300"></i> ROMPE EL HIELO
+                                    <i class="fa-solid fa-futbol text-sky-300"></i> FUTBOOL
                                 </h3>
-                                <p class="text-[11px] opacity-80">Haz clic o desliza sobre los bloques de hielo para fracturarlos y liberar el cristal</p>
+                                <p class="text-[11px] opacity-80">Activa el modo fútbol con Messi como fondo del estadio</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -936,13 +936,14 @@
         const THEME_LOGOS = {
             default: './ICONO NEW.jpg',
             retro: './RETRO.jpg',
-            cristal: './CRISTAL.jpg',
+            futbool: './messi.jpg',
             hacker: './HACKER.jpg',
             synthwave: './Synthwave.jpg',
             comic: './comic.jpg'
         };
 
         const THEME_BACKGROUNDS = {
+            futbool: './messi.jpg',
             retro: './background-retro.png',
             synthwave: './background-synthwave.jpg',
             comic: './background-comic.jpg'
@@ -1048,8 +1049,8 @@
                 showToast('Aventura Retro 8-bit lista para jugar', 'fa-gamepad');
                 resizeMarioCanvas();
                 resetMarioGame();
-            } else if (theme === 'cristal') {
-                showToast('Tema Cristal: ¡Rompe el Hielo activado!', 'fa-snowflake');
+            } else if (theme === 'futbool') {
+                showToast('Tema Futbool activado', 'fa-futbol');
                 resizeIceCanvas();
                 initIceGame();
             } else if (theme === 'hacker') {
@@ -1582,7 +1583,7 @@
                 resizeMarioCanvas();
                 resetMarioGame();
             }
-            if (currentTheme === 'cristal') resizeIceCanvas();
+            if (currentTheme === 'futbool') resizeIceCanvas();
             if (currentTheme === 'synthwave') resizeSynthwaveCanvas();
             if (currentTheme === 'comic') resizeComicCanvas();
         });
@@ -1594,7 +1595,7 @@
         const VIS_STYLE = {
             default: { c: ['#3b82f6', '#a78bfa'], glow: 12, shape: 'round' },
             retro: { c: ['#ffcd75', '#ef7d57'], glow: 0, shape: 'pixel' },
-            cristal: { c: ['#e0f7ff', '#38bdf8'], glow: 16, shape: 'round' },
+            futbool: { c: ['#75aadb', '#ffffff'], glow: 16, shape: 'round' },
             hacker: { c: ['#00ff41', '#008f11'], glow: 10, shape: 'pixel' },
             synthwave: { c: ['#01cdfe', '#ff71ce'], glow: 22, shape: 'round' },
             comic: { c: ['#ef4444', '#facc15'], glow: 0, shape: 'outline' }
@@ -2118,7 +2119,7 @@
         }
 
         /* =========================================================================
-           5. TEMA CRISTAL: JUEGO ROMPE EL HIELO (BLOQUES FRACTURABLES + ESQUIRLAS)
+           5. TEMA FUTBOOL: ROMPE EL HIELO (BLOQUES FRACTURABLES + ESQUIRLAS)
            ========================================================================= */
         const iceCanvas = document.getElementById('ice-canvas');
         const iceCtx = iceCanvas.getContext('2d');
@@ -2200,7 +2201,7 @@
 
         function renderIceLoop() {
             requestAnimationFrame(renderIceLoop);
-            if (currentTheme !== 'cristal') return;
+            if (currentTheme !== 'futbool') return;
 
             const w = iceCanvas.width;
             const h = iceCanvas.height;

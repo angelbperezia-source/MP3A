@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'mp3a-shell-v6';
-const ASSET_CACHE = 'mp3a-assets-v6';
+const SHELL_CACHE = 'mp3a-shell-v7';
+const ASSET_CACHE = 'mp3a-assets-v7';
 const APP_SCOPE = self.registration.scope;
 const APP_SHELL_URLS = [
     new URL('./', APP_SCOPE).href,
@@ -12,7 +12,7 @@ const APP_SHELL_URLS = [
     new URL('./ICONO NEW.jpg', APP_SCOPE).href,
     new URL('./LOGO 1.png', APP_SCOPE).href,
     new URL('./RETRO.jpg', APP_SCOPE).href,
-    new URL('./CRISTAL.jpg', APP_SCOPE).href,
+    new URL('./messi.jpg', APP_SCOPE).href,
     new URL('./HACKER.jpg', APP_SCOPE).href,
     new URL('./Synthwave.jpg', APP_SCOPE).href,
     new URL('./comic.jpg', APP_SCOPE).href,
