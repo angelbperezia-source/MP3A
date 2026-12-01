@@ -1,10 +1,12 @@
-const SHELL_CACHE = 'mp3a-shell-v7';
-const ASSET_CACHE = 'mp3a-assets-v7';
+const SHELL_CACHE = 'mp3a-shell-v8';
+const ASSET_CACHE = 'mp3a-assets-v8';
 const APP_SCOPE = self.registration.scope;
 const APP_SHELL_URLS = [
     new URL('./', APP_SCOPE).href,
     new URL('./index.html', APP_SCOPE).href,
     new URL('./manifest.webmanifest', APP_SCOPE).href,
+    new URL('./dj.js', APP_SCOPE).href,
+    new URL('./dj.css', APP_SCOPE).href,
     new URL('./app-icon.svg', APP_SCOPE).href,
     new URL('./app-icon-180.png', APP_SCOPE).href,
     new URL('./app-icon-192.png', APP_SCOPE).href,

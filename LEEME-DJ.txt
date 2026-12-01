@@ -1,0 +1,16 @@
+MP3 A — MODO DJ MEJORADO
+
+ARCHIVOS (subir los 4 a la misma carpeta, reemplazando los anteriores)
+- index.html        (ya no trae el código viejo del DJ)
+- dj.js             (NUEVO: todo el motor del modo DJ)
+- dj.css            (NUEVO: estilos del modo DJ)
+- service-worker.js (caché v8, incluye dj.js y dj.css)
+
+Después de subirlos: abrir la web con conexión y recargar con Ctrl + F5.
+Si la app estaba instalada, cerrarla por completo y volver a abrirla.
+
+NOVEDADES: ecualizador de 3 bandas + filtro DJ por canal, forma de onda real
+con cuadrícula de tiempos, detección de BPM, SYNC real (tempo + compás),
+hot cues, bucles por tiempos, plato interactivo, eco y reverb, crossfader
+con 3 curvas, mezcla automática A↔B, AutoDJ, grabación de la mezcla,
+arrastrar y soltar canciones, atajos de teclado (tecla H = ayuda).

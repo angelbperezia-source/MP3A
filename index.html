@@ -214,6 +214,117 @@
             transition: all 0.3s ease;
         }
 
+        #now-playing-card {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+        }
+        #now-playing-card::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 240px;
+            height: 240px;
+            right: -90px;
+            top: -130px;
+            border-radius: 999px;
+            background: var(--accent);
+            opacity: 0.12;
+            filter: blur(12px);
+            pointer-events: none;
+        }
+        #now-playing-card.is-playing #track-cover {
+            animation: cover-pulse 3s ease-in-out infinite;
+        }
+        #track-cover-shell {
+            width: 104px;
+            height: 104px;
+            border-radius: calc(var(--radius) - 2px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(0, 0, 0, 0.35);
+        }
+        #track-title {
+            letter-spacing: -0.02em;
+        }
+        #dj-mode-button {
+            display: none;
+        }
+        @media (min-width: 641px) {
+            #dj-mode-button {
+                display: inline-flex;
+            }
+        }
+        #progress-bar {
+            height: 6px;
+            border-radius: 999px;
+        }
+        #volume-slider {
+            height: 5px;
+            border-radius: 999px;
+        }
+        #playback-controls {
+            min-height: 64px;
+            padding: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: calc(var(--radius) - 2px);
+            background: rgba(0, 0, 0, 0.12);
+        }
+        #primary-playback-controls {
+            display: grid;
+            grid-template-columns: 52px 68px 52px;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        #secondary-playback-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        #secondary-playback-controls button {
+            min-height: 34px !important;
+            height: 34px;
+            width: 34px;
+            padding: 0 !important;
+            border-radius: 999px !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            font-size: 11px;
+        }
+        #primary-playback-controls button {
+            border: 0;
+        }
+        #primary-playback-controls button:not(#play-pause-btn) {
+            width: 52px;
+            height: 52px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 16px;
+        }
+        #playback-controls > button:not(#play-pause-btn) {
+            border: 0;
+            border-radius: 12px;
+        }
+        #playback-controls > button:not(#play-pause-btn):hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        #play-pause-btn {
+            border: 0;
+            border-radius: 50% !important;
+            box-shadow: 0 8px 24px var(--accent-glow);
+        }
+        #playlist-container > button {
+            transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+        }
+        #playlist-container > button:hover {
+            transform: translateX(2px);
+        }
+        @keyframes cover-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.025); }
+        }
+
         #mobile-mini-player,
         #mobile-nav {
             display: none;
@@ -276,11 +387,26 @@
         }
 
         @media (max-width: 640px) {
+            #dj-mode,
+            #dj-mode.is-open,
+            #dj-mode-button {
+                display: none !important;
+            }
             body {
                 padding-top: env(safe-area-inset-top, 0px);
                 padding-right: env(safe-area-inset-right, 0px);
                 padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px));
                 padding-left: env(safe-area-inset-left, 0px);
+            }
+            #now-playing-card {
+                padding: 0.9rem;
+            }
+            #track-cover-shell {
+                width: 82px;
+                height: 82px;
+            }
+            #track-title {
+                font-size: 1.05rem;
             }
             input:not([type="range"]):not([type="file"]),
             select,
@@ -294,17 +420,21 @@
                 flex-wrap: wrap;
                 justify-content: center;
             }
+            #primary-playback-controls {
+                grid-template-columns: 48px 64px 48px;
+                gap: 10px;
+                width: 100%;
+            }
+            #primary-playback-controls button:not(#play-pause-btn) {
+                width: 48px;
+                height: 48px;
+                min-height: 48px;
+            }
+            #secondary-playback-controls {
+                width: 100%;
+            }
             #audio-meter-row {
                 flex-wrap: wrap;
-            }
-            #playback-rate-control {
-                flex: 1 1 100%;
-                align-items: center;
-            }
-            #playback-rate {
-                width: min(100%, 12rem);
-                max-width: 12rem;
-                font-family: Arial, sans-serif !important;
             }
             #app-header,
             #app-main {
@@ -448,6 +578,7 @@
         #visualizer-stage:fullscreen{height:100vh!important;border-radius:0}
         @keyframes vis-scan{to{background-position:0 60px}}
     </style>
+    <link rel="stylesheet" href="./dj.css">
 </head>
 <body class="min-h-screen flex flex-col justify-between relative selection:bg-emerald-500 selection:text-black mobile-view-music">
 
@@ -501,6 +632,9 @@
                     <button id="install-app-button" type="button" onclick="installApp()" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold border border-white/20 hover:opacity-80 transition">
                         <i class="fa-solid fa-download mr-1"></i> Instalar app
                     </button>
+                    <button id="dj-mode-button" type="button" onclick="openDJMode()" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold border border-white/20 accent-bg hover:scale-105 transition items-center gap-1.5">
+                        <i class="fa-solid fa-headphones"></i> Modo DJ
+                    </button>
                     <span id="offline-status" role="status" aria-live="polite" class="text-[9px] opacity-70">Preparando modo sin conexión…</span>
                 </div>
             </div>
@@ -535,9 +669,9 @@
         <!-- COLUMNA IZQUIERDA: REPRODUCTOR Y LISTA (5 COLS) -->
         <section class="lg:col-span-5 flex flex-col gap-4">
             <!-- Tarjeta del Reproductor -->
-            <div class="theme-card p-5 flex flex-col gap-4 collapsible-block">
+            <div id="now-playing-card" class="theme-card p-5 flex flex-col gap-4 collapsible-block">
                 <div class="flex items-center gap-4">
-                    <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden shrink-0 border border-white/20 shadow-md bg-black/40">
+                    <div id="track-cover-shell" class="relative overflow-hidden shrink-0 shadow-md">
                         <img id="track-cover" src="./ICONO NEW.jpg" alt="Portada" class="w-full h-full object-contain transition-transform duration-500" onerror="this.onerror=null;this.src='./ICONO NEW.jpg'">
                         <div id="playing-badge" class="hidden absolute bottom-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded accent-bg">LIVE</div>
                     </div>
@@ -572,28 +706,21 @@
                 </div>
 
                 <!-- Controles Principales -->
-                <div id="playback-controls" class="flex items-center justify-between gap-2">
-                    <button id="shuffle-btn" onclick="toggleShuffle()" class="p-3 rounded-xl hover:opacity-80 transition opacity-50" title="Aleatorio (S)" aria-label="Aleatorio" aria-pressed="false"><i class="fa-solid fa-shuffle"></i></button>
-                    <button onclick="prevTrack()" class="p-3 rounded-xl hover:opacity-80 transition" title="Anterior">
-                        <i class="fa-solid fa-backward-step"></i>
-                    </button>
-                    <button id="play-pause-btn" onclick="togglePlay()" class="w-14 h-14 rounded-2xl accent-bg flex items-center justify-center text-xl shadow-lg hover:scale-105 transition">
-                        <i id="play-icon" class="fa-solid fa-play ml-0.5"></i>
-                    </button>
-                    <button onclick="nextTrack()" class="p-3 rounded-xl hover:opacity-80 transition" title="Siguiente">
-                        <i class="fa-solid fa-forward-step"></i>
-                    </button>
-                    <button id="repeat-btn" onclick="toggleRepeat()" class="p-3 rounded-xl hover:opacity-80 transition opacity-50" title="Repetir (R)" aria-label="Repetir"><i class="fa-solid fa-repeat"></i><span id="repeat-one" class="hidden text-[9px] font-bold ml-0.5">1</span></button>
-
-                    <!-- Control de Velocidad / Pitch (Afecta fuegos artificiales en Synthwave) -->
-                    <div id="playback-rate-control" class="flex flex-col items-end gap-1">
-                        <label class="text-[10px] opacity-75 font-bold">VELOCIDAD</label>
-                        <select id="playback-rate" onchange="changePlaybackRate(this.value)" class="text-xs px-2 py-1 rounded bg-black/30 border border-white/20 outline-none">
-                            <option value="0.75">0.75x Chill</option>
-                            <option value="1" selected>1.0x Normal</option>
-                            <option value="1.25">1.25x Turbo</option>
-                            <option value="1.5">1.5x Nightcore</option>
-                        </select>
+                <div id="playback-controls" class="flex flex-col items-center gap-1">
+                    <div id="primary-playback-controls">
+                        <button onclick="prevTrack()" class="p-3 rounded-xl hover:opacity-80 transition" title="Anterior" aria-label="Anterior">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button id="play-pause-btn" onclick="togglePlay()" class="w-14 h-14 rounded-2xl accent-bg flex items-center justify-center text-xl shadow-lg hover:scale-105 transition" aria-label="Reproducir o pausar">
+                            <i id="play-icon" class="fa-solid fa-play ml-0.5"></i>
+                        </button>
+                        <button onclick="nextTrack()" class="p-3 rounded-xl hover:opacity-80 transition" title="Siguiente" aria-label="Siguiente">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                    </div>
+                    <div id="secondary-playback-controls" aria-label="Opciones de reproducción">
+                        <button id="shuffle-btn" onclick="toggleShuffle()" class="rounded-xl hover:opacity-80 transition opacity-50" title="Aleatorio (S)" aria-label="Aleatorio" aria-pressed="false"><i class="fa-solid fa-shuffle"></i></button>
+                        <button id="repeat-btn" onclick="toggleRepeat()" class="rounded-xl hover:opacity-80 transition opacity-50" title="Repetir (R)" aria-label="Repetir"><i class="fa-solid fa-repeat"></i><span id="repeat-one" class="hidden text-[9px] font-bold ml-0.5">1</span></button>
                     </div>
                 </div>
 
@@ -890,6 +1017,8 @@
         </section>
     </main>
 
+    <div id="dj-mode" aria-label="Modo DJ" aria-hidden="true"></div>
+
     <div id="mobile-mini-player" class="mobile-mini-player hidden" aria-label="Reproductor mini">
         <button type="button" onclick="toggleMobilePlayer()" class="flex min-w-0 flex-1 items-center gap-2 text-left" aria-label="Abrir reproductor">
             <img id="mobile-track-cover" src="./ICONO NEW.jpg" alt="" class="h-10 w-10 shrink-0 rounded-lg object-cover">
@@ -954,6 +1083,14 @@
         };
 
         const tracks = [];
+        const DJ_THEME_NAMES = {
+            default: 'Oscuro',
+            retro: 'Retro',
+            futbool: 'Futbool',
+            hacker: 'Hacker',
+            synthwave: 'Synthwave',
+            comic: 'Cómic'
+        };
 
         function applyBrandLogoForTheme(theme) {
             const logoImg = document.getElementById('brand-logo-img');
@@ -1009,6 +1146,10 @@
             currentTheme = theme;
             document.body.className = `min-h-screen flex flex-col justify-between relative selection:bg-emerald-500 selection:text-black mobile-view-${currentMobileView} ${theme !== 'default' ? 'theme-' + theme : ''}`;
             applyBrandLogoForTheme(theme);
+            const djLogo = document.getElementById('dj-brand-logo');
+            if (djLogo) djLogo.src = THEME_LOGOS[theme] || THEME_LOGOS.default;
+            const djThemeName = document.getElementById('dj-theme-name');
+            if (djThemeName) djThemeName.textContent = DJ_THEME_NAMES[theme] || 'Oscuro';
 
             const themeBackground = THEME_BACKGROUNDS[theme];
             const themeVideoBackground = THEME_BACKGROUND_VIDEOS[theme];
@@ -1400,14 +1541,17 @@
             const icon = document.getElementById('play-icon');
             const badge = document.getElementById('playing-badge');
             const mobileIcon = document.getElementById('mobile-play-icon');
+            const playerCard = document.getElementById('now-playing-card');
             if (isPlaying) {
                 icon.className = 'fa-solid fa-pause';
                 mobileIcon.className = 'fa-solid fa-pause';
                 badge.classList.remove('hidden');
+                playerCard?.classList.add('is-playing');
             } else {
                 icon.className = 'fa-solid fa-play ml-0.5';
                 mobileIcon.className = 'fa-solid fa-play';
                 badge.classList.add('hidden');
+                playerCard?.classList.remove('is-playing');
             }
         }
 
@@ -2893,5 +3037,6 @@
             document.getElementById('playlist-search')?.addEventListener('input', renderPlaylist);
         };
     </script>
+    <script src="./dj.js"></script>
 </body>
 </html>
