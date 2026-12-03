@@ -5,7 +5,7 @@ ARCHIVOS (reemplazar en la misma carpeta que index.html; el resto no cambia)
 - dj.css             (estilos: 6 diseños, uno por tema)
 - dj-mp3-encoder-worker.js y lame.min.js (codificador de grabaciones MP3)
 - LICENSE-LGPL-3.0.txt y THIRD-PARTY-NOTICES.txt (licencia y atribución del codificador)
-- service-worker.js  (caché v17, para que se actualice solo)
+- service-worker.js  (caché v18, para que se actualice solo)
 
 Después de subirlos: abrir la web con conexión y recargar con Ctrl + F5.
 Si la app estaba instalada, cerrarla por completo y volver a abrirla.
@@ -31,7 +31,8 @@ MODO CELULAR
 En teléfonos aparece automáticamente un reproductor liviano, sin platos ni visualizador.
 Usa Biblioteca para cargar canciones y ordenar la cola; los controles permiten volver,
 pausar, detener o avanzar. El botón SET inicia o desactiva Auto DJ. La tuerca permite
-cambiar el tema; sus efectos se conservan y el radar aparece solo en Hacker.
+cambiar el tema; sus efectos se conservan y el radar aparece solo en Hacker. El set espera
+el análisis de BPM antes de mezclar y devuelve el pitch a su nivel normal más rápido.
 
 DISEÑOS POR TEMA
 - Oscuro: club moderno, luces suaves que laten con el bajo, plato de vinilo con brillo; la aguja del medidor de bajos queda oculta.

@@ -92,6 +92,7 @@ const dj = {
     auto: false, autoBusy: false, mixing: false, mixCancel: false, lastAuto: 0, raf: 0,
     queue: [], pendingKeys: Array.isArray(prefs.queue) ? prefs.queue : [], repeat: prefs.repeat ?? true,
     trans: ['fade', 'filter', 'cut'].includes(prefs.trans) ? prefs.trans : 'fade', bad: new Set(), selTab: 'lib', preloading: false,
+    preloadPromise: null, preloadTrack: null,
     accent: '#3b82f6', rec: null, selected: -1, lastCount: -1, analyzingAll: false, cancelAll: false, mLevel: 0, hold: null,
     mobileSeeking: false, mobileTrack: null, mobileLastSide: null
 };
@@ -646,7 +647,7 @@ function setFilt(s, v) {
 function easePitchHome(d) {
     const a = d.audio, p0 = d.pitch;
     if (!a || Math.abs(p0) < 0.1) return;
-    const t0 = performance.now(), D = 12000;
+    const t0 = performance.now(), D = isCompactMobile() ? 3000 : 12000;
     let last = p0;
     const id = setInterval(() => {
         if (d.audio !== a || a.paused || d.scratch || Math.abs(d.pitch - last) > 0.25) { clearInterval(id); return; }
@@ -665,7 +666,7 @@ async function startMix(from, to, secs = transSecs(), opts = {}) {
     try {
         if (t.audio.paused) {
             const both = () => f.audio && !f.audio.paused && f.bpm && t.bpm;
-            if (both()) syncDeck(to, true);
+            if (f.audio && !f.audio.paused) syncDeck(to, true);
             if (sweep) setFilt(to, 0.8);
             await togglePlay(to);
             if (both() && !t.audio.paused) alignPhase(t, f);
@@ -721,6 +722,11 @@ async function runAutoMix(live, nextTrack) {
     const to = other(live), t = dj.decks[to], f = dj.decks[live];
     const next = nextTrack || nextInQueue(f.track);
     if (!next) return false;
+    if (dj.preloadPromise) {
+        const preloadTrack = dj.preloadTrack;
+        const loaded = await dj.preloadPromise;
+        if (preloadTrack === next && !loaded) return false;
+    }
     if (!(t.track === next && t.audio && t.audio.paused && t.audio.currentTime < 1)) {
         if (!(await loadDeck(to, next))) { dj.bad.add(next); return false; }
     }
@@ -759,7 +765,17 @@ function autoTick(now) {
         // precarga y analiza la siguiente con tiempo para que el BPM esté listo al mezclar
         if (!(idle.track === next && idle.audio) && (!idle.audio || idle.audio.paused) && !dj.preloading) {
             dj.preloading = true;
-            loadDeck(other(live), next).then(ok => { if (!ok) dj.bad.add(next); }).finally(() => { dj.preloading = false; });
+            dj.preloadTrack = next;
+            const preload = loadDeck(other(live), next)
+                .then(ok => { if (!ok) dj.bad.add(next); return ok; })
+                .finally(() => {
+                    if (dj.preloadPromise === preload) {
+                        dj.preloading = false;
+                        dj.preloadPromise = null;
+                        dj.preloadTrack = null;
+                    }
+                });
+            dj.preloadPromise = preload;
         }
         return;
     }
