@@ -1,11 +1,11 @@
-MP3 A — MODO DJ v3  (SET AUTOMATICO + DISEÑO PROPIO POR TEMA)
+MP3 A — MODO DJ v4  (SET AUTOMATICO + DISEÑO PROPIO POR TEMA)
 
 ARCHIVOS (reemplazar en la misma carpeta que index.html; el resto no cambia)
 - dj.js              (motor del DJ: cola del set, mezcla automática, efectos por tema)
 - dj.css             (estilos: 6 diseños, uno por tema)
 - dj-mp3-encoder-worker.js y lame.min.js (codificador de grabaciones MP3)
 - LICENSE-LGPL-3.0.txt y THIRD-PARTY-NOTICES.txt (licencia y atribución del codificador)
-- service-worker.js  (caché v18, para que se actualice solo)
+- service-worker.js  (caché v19, ahora liviano: instala ~2 MB en vez de 12, para que se actualice solo)
 
 Después de subirlos: abrir la web con conexión y recargar con Ctrl + F5.
 Si la app estaba instalada, cerrarla por completo y volver a abrirla.
@@ -44,3 +44,23 @@ DISEÑOS POR TEMA
 
 ATAJOS NUEVOS: S = iniciar/detener set · N = siguiente de la cola (H = ayuda completa)
 En la tuerca del encabezado del modo DJ se puede elegir cualquiera de los seis temas.
+
+NOVEDADES v4
+1) MODO VISUALIZADOR (boton VISUAL o tecla V; salir con Esc, doble clic o SALIR)
+   Pantalla completa con el disco gigante de tu tema girando, titulo y artista,
+   cual sigue en la lista, barra de progreso y espectro grande al ritmo de la musica.
+   Los botones se esconden solos a los 4 segundos sin mover el mouse.
+2) LISTAS GUARDADAS CON NOMBRE (pestaña COLA DEL SET)
+   Disquete = guardar la cola actual con un nombre (si el nombre existe, lo reemplaza).
+   Selector "Listas guardadas" = cargar una. X = borrar la elegida.
+   Se guardan por titulo y artista, asi que funcionan aunque recargues la biblioteca.
+3) PUNTO DE ENTRADA POR CANCION
+   Con una cancion cargada, busca el momento donde quieres que entre (saltear la intro)
+   y toca CUE (tecla X para A, . para B). Ese punto se guarda para siempre y el set
+   y las mezclas empiezan la cancion desde ahi. La cola muestra "entra en 0:12".
+4) INSTALACION MAS LIVIANA
+   El service worker ya no descarga de entrada los fondos ni el video del tema Hacker.
+   Se guardan la primera vez que se usan.
+
+ARCHIVOS QUE PUEDES BORRAR (no los usa nada): __pycache__, t1.png, t2.png,
+PelotaDJ.jpg y "fondo tema oscuro.pdf".

@@ -36,6 +36,16 @@ const prefs = loadPrefs();
 
 const trackKey = t => `${t.title || ''}|${t.artist || ''}`;
 const TRANS = { fade: 'Suave', filter: 'Filtro', cut: 'Corte' };
+const CUE_KEY = 'mp3a_dj_cues', LISTS_KEY = 'mp3a_dj_lists';
+const readJSON = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : fb; } catch (_) { return fb; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) { /* sin almacenamiento */ } };
+const loadCue = t => (t && Number(readJSON(CUE_KEY, {})[trackKey(t)])) || 0;
+function saveCue(t, sec) {
+    if (!t) return;
+    const m = readJSON(CUE_KEY, {});
+    if (sec > 0.05) m[trackKey(t)] = Math.round(sec * 100) / 100; else delete m[trackKey(t)];
+    writeJSON(CUE_KEY, m);
+}
 const isCompactMobile = () => window.matchMedia('(max-width: 640px) and (pointer: coarse)').matches;
 
 /* Paletas de dibujo de cada tema (ondas, radar y fondos) */
@@ -462,7 +472,8 @@ async function loadDeck(side, track, fileOverride) {
     d.keylock = true;
     const key = $('djx-key-' + side); if (key) key.classList.add('on');
     setPitch(d, 0);
-    d.cue = d.info.cue || 0;
+    d.cue = d.info.cue || loadCue(track);
+    if (d.cue && !d.info.cue) d.info.cue = d.cue;
     d.hot = d.info.hot || (d.info.hot = [null, null, null, null]);
     if (d.info.peaks) applyInfo(d);
     $('djx-title-' + side).textContent = track.title || 'Sin título';
@@ -530,7 +541,7 @@ function cueDown(side) {
     ensureCtx();
     if (!a.paused) { a.pause(); a.currentTime = d.cue; return; }
     if (Math.abs(a.currentTime - d.cue) < 0.06) { d.preview = true; a.play().catch(() => {}); }
-    else { d.cue = a.currentTime; d.info.cue = d.cue; toast(`Cue ${U(side)} guardado en ${fmt(d.cue)}`); }
+    else { d.cue = a.currentTime; d.info.cue = d.cue; saveCue(d.track, d.cue); toast(`Cue ${U(side)} guardado en ${fmt(d.cue)} · es el punto donde entra al mezclar`); }
 }
 function cueUp(side) {
     const d = dj.decks[side];
@@ -665,6 +676,7 @@ async function startMix(from, to, secs = transSecs(), opts = {}) {
     const sweep = dj.trans === 'filter';
     try {
         if (t.audio.paused) {
+            if (t.cue > 0.5 && t.audio.currentTime < 0.5) t.audio.currentTime = t.cue;
             const both = () => f.audio && !f.audio.paused && f.bpm && t.bpm;
             if (f.audio && !f.audio.paused) syncDeck(to, true);
             if (sweep) setFilt(to, 0.8);
@@ -727,7 +739,7 @@ async function runAutoMix(live, nextTrack) {
         const loaded = await dj.preloadPromise;
         if (preloadTrack === next && !loaded) return false;
     }
-    if (!(t.track === next && t.audio && t.audio.paused && t.audio.currentTime < 1)) {
+    if (!(t.track === next && t.audio && t.audio.paused && t.audio.currentTime < Math.max(1, (t.cue || 0) + 1))) {
         if (!(await loadDeck(to, next))) { dj.bad.add(next); return false; }
     }
     return startMix(live, to, transSecs(), { pause: true });
@@ -806,6 +818,7 @@ async function startSet() {
     for (const t of dj.queue) { if (await loadDeck('a', t)) { started = t; break; } dj.bad.add(t); }
     if (!started) { toast('No se pudo abrir ninguna canción de la cola'); return; }
     dj.auto = true; updateAutoUI();
+    if (dj.decks.a.cue > 0.5 && dj.decks.a.audio) dj.decks.a.audio.currentTime = dj.decks.a.cue;
     await togglePlay('a');
     if (dj.selTab !== 'queue') actions.tab(null, { dataset: { tab: 'queue' } });
     toast(`Set iniciado · ${dj.queue.length} canciones · mezcla ${TRANS[dj.trans].toLowerCase()}`);
@@ -844,6 +857,47 @@ function restoreQueue() {
     }
 }
 
+function renderListSelect() {
+    const sel = $('djx-lists');
+    if (!sel) return;
+    const lists = readJSON(LISTS_KEY, {}), names = Object.keys(lists).sort((a, b) => a.localeCompare(b, 'es'));
+    sel.textContent = '';
+    const first = document.createElement('option');
+    first.value = ''; first.textContent = names.length ? 'Listas guardadas…' : 'Sin listas guardadas';
+    sel.appendChild(first);
+    names.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = `${n} (${lists[n].length})`; sel.appendChild(o); });
+    sel.value = dj.listName && lists[dj.listName] ? dj.listName : '';
+}
+function saveCurrentList() {
+    const keys = dj.queue.filter(t => !t.__loose).map(trackKey);
+    if (!keys.length) { toast('Arma primero la cola para poder guardarla'); return; }
+    const name = (window.prompt('Nombre de la lista (si ya existe, se reemplaza):', dj.listName || '') || '').trim().slice(0, 40);
+    if (!name) return;
+    const lists = readJSON(LISTS_KEY, {});
+    lists[name] = keys; writeJSON(LISTS_KEY, lists);
+    dj.listName = name; renderListSelect();
+    toast(`Lista "${name}" guardada (${keys.length} canciones)`);
+}
+function loadSavedList(name) {
+    const keys = readJSON(LISTS_KEY, {})[name];
+    if (!keys) return;
+    const next = [], missing = [];
+    keys.forEach(k => { const t = tracks.find(x => trackKey(x) === k && !next.includes(x)); if (t) next.push(t); else missing.push(k); });
+    if (!next.length) { toast('No encontré esas canciones en tu biblioteca actual'); return; }
+    dj.queue = next; dj.listName = name; dj.pendingKeys = [];
+    queueChanged();
+    toast(`Lista "${name}": ${next.length} canciones` + (missing.length ? ` · faltan ${missing.length} en la biblioteca` : ''));
+}
+function deleteSavedList() {
+    const sel = $('djx-lists'), name = sel && sel.value;
+    if (!name) { toast('Elige una lista guardada para borrarla'); return; }
+    if (!window.confirm(`¿Borrar la lista "${name}"?`)) return;
+    const lists = readJSON(LISTS_KEY, {});
+    delete lists[name]; writeJSON(LISTS_KEY, lists);
+    if (dj.listName === name) dj.listName = '';
+    renderListSelect(); toast('Lista borrada');
+}
+
 function queueAction(act) {
     const q = dj.queue;
     if (act === 'clear') { q.length = 0; toast('Cola vaciada'); }
@@ -852,6 +906,57 @@ function queueAction(act) {
     else if (act === 'all') { tracks.forEach(t => { if (!q.includes(t)) q.push(t); }); toast(`${q.length} canciones en la cola`); }
     else if (act === 'repeat') { dj.repeat = !dj.repeat; toast(dj.repeat ? 'La lista se repite al terminar' : 'La lista termina al final'); }
     queueChanged();
+}
+
+function toggleViz(force) {
+    dj.viz = typeof force === 'boolean' ? force : !dj.viz;
+    const root = $('dj-mode'), v = $('djx-viz');
+    root.classList.toggle('viz', dj.viz);
+    if (v) { v.hidden = !dj.viz; v.classList.remove('idle'); }
+    dj.vizT = performance.now();
+    if (dj.viz) { toggleThemeSettings(false); toggleHelp(false); }
+    try {
+        if (dj.viz && root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().catch(() => {});
+        else if (!dj.viz && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } catch (_) { /* pantalla completa no disponible */ }
+    if (dj.viz) toast('Modo visualizador · doble clic o Esc para salir');
+}
+
+function updateViz() {
+    const v = $('djx-viz');
+    if (!v || !dj.viz) return;
+    const side = activeSetSide(), d = side && dj.decks[side], a = d && d.audio, tr = d && d.track;
+    const put = (id, txt) => { const n = $(id); if (n && n.textContent !== txt) n.textContent = txt; };
+    put('djx-viz-title', tr ? (tr.title || 'Sin título') : 'Sin música sonando');
+    put('djx-viz-artist', tr ? (tr.artist || '') : 'Carga una canción o inicia el set');
+    const next = tr && dj.auto ? nextInQueue(tr) : null;
+    put('djx-viz-next', next ? 'Sigue: ' + (next.title || 'Sin título') : '');
+    const playing = !!(a && !a.paused && !a.ended);
+    if (playing) dj.vizAngle = ((dj.vizAngle || 0) + 1.6 * (a.playbackRate || 1)) % 360;
+    const disc = $('djx-viz-disc');
+    if (disc) disc.style.transform = `rotate(${(dj.vizAngle || 0).toFixed(1)}deg)`;
+    const dur = a && Number.isFinite(a.duration) ? a.duration : 0, bar = $('djx-viz-bar');
+    if (bar) bar.style.width = dur ? (a.currentTime / dur * 100).toFixed(1) + '%' : '0%';
+    const icon = $('djx-viz-playicon');
+    if (icon) { const cls = 'fa-solid ' + (playing ? 'fa-pause' : 'fa-play'); if (icon.className !== cls) icon.className = cls; }
+    const idle = performance.now() - dj.vizT > 4000;
+    if (v.classList.contains('idle') !== idle) v.classList.toggle('idle', idle);
+}
+
+function drawVizSpectrum(g, w, h, spec) {
+    const P = pal(), skin = skinName(), n = w < 600 ? 32 : 72, b = specBands(spec, n), gap = skin === 'retro' ? 4 : 3;
+    const bw = (w - gap * (n + 1)) / n, base = h - 16, maxH = h * 0.42;
+    for (let i = 0; i < n; i++) {
+        const x = gap + i * (bw + gap), bh = Math.max(4, b[i] * maxH);
+        if (skin === 'retro') {
+            for (let y = 0; y < bh; y += 12) { g.fillStyle = y < maxH * 0.5 ? '#38b764' : y < maxH * 0.8 ? '#ffcd75' : '#b13e53'; g.fillRect(x, base - y - 10, bw, 10); }
+            continue;
+        }
+        const gr = g.createLinearGradient(0, base - bh, 0, base);
+        gr.addColorStop(0, P.head); gr.addColorStop(1, P.low || dj.accent);
+        g.fillStyle = gr; g.fillRect(x, base - bh, bw, bh);
+        if (skin === 'comic') { g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(x, base - bh, bw, bh); }
+    }
 }
 
 function updateAutoUI() {
@@ -1127,7 +1232,7 @@ function renderQueue() {
     }
     const rep = $('djx-q-repeat');
     if (rep) rep.classList.toggle('on', dj.repeat);
-    const keep = box.scrollTop;
+    const keep = box.scrollTop, cues = readJSON(CUE_KEY, {});
     box.textContent = '';
     dj.mk = null;
     if (!dj.queue.length) {
@@ -1143,7 +1248,8 @@ function renderQueue() {
         row.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); row.classList.remove('drop'); dropOnQueue(e, i); });
         row.addEventListener('dblclick', () => loadToFree(t));
         const txt = el('div', 't');
-        txt.append(el('b', '', t.title || 'Sin título'), el('small', '', t.artist || ''));
+        const enter = cues[trackKey(t)];
+        txt.append(el('b', '', t.title || 'Sin título'), el('small', '', (t.artist || '') + (enter ? ` · entra en ${fmt(enter)}` : '')));
         const bpm = el('div', 'bpm', t.__dj && t.__dj.bpm ? t.__dj.bpm.toFixed(0) : '—');
         const mk = (cls, label, title, fn) => {
             const b = el('button', cls, label); b.type = 'button'; b.title = title;
@@ -1556,6 +1662,7 @@ function drawBackground(now) {
     const bassNow = spec ? clamp((spec[1] + spec[2] + spec[3] + spec[4]) / 4 / 200, 0, 1) : 0;
     dj.bgBass = Math.max(bassNow, (dj.bgBass || 0) * 0.85);
     (BG[skin] || BG.default)(L.g, L.width, L.height, now, dj.mLevel, dj.bgBass, spec, dj.bg);
+    if (dj.viz && spec) drawVizSpectrum(L.g, L.width, L.height, spec);
 }
 
 function drawForeground(now) {
@@ -1721,6 +1828,7 @@ function loop(now) {
     const p = Math.round(dj.mLevel * 20) / 20;
     if (p !== dj.pp) { dj.pp = p; dj.root.style.setProperty('--pulse', String(p)); }
     if (now - (dj.sbT || 0) > 250) { dj.sbT = now; updateSetBar(now); }
+    if (dj.viz) updateViz();
     if (dj.rec) updateRecUI();
     if (dj.lastCount !== tracks.length) renderLibrary();
 }
@@ -1768,7 +1876,7 @@ const SHORTCUTS = [
     ['Reproducir / pausar A', 'Z'], ['Reproducir / pausar B', '/'], ['Cue A (mantener = previa)', 'X'], ['Cue B (mantener = previa)', '.'],
     ['Sincronizar A', 'C'], ['Sincronizar B', ','], ['Hot cues A', '1 2 3 4'], ['Hot cues B', '7 8 9 0'],
     ['Bucle de 4 tiempos A', 'Q'], ['Bucle de 4 tiempos B', 'P'], ['Crossfader', '← →'], ['Centrar crossfader', '↓'],
-    ['Mezclar hacia el otro deck', 'Enter'], ['AutoDJ', 'T'], ['Iniciar / detener el set', 'S'], ['Siguiente de la cola', 'N'], ['Eco / Reverb', 'E / R'], ['Ayuda / Cerrar', 'H / Esc']
+    ['Mezclar hacia el otro deck', 'Enter'], ['AutoDJ', 'T'], ['Iniciar / detener el set', 'S'], ['Modo visualizador', 'V'], ['Siguiente de la cola', 'N'], ['Eco / Reverb', 'E / R'], ['Ayuda / Cerrar', 'H / Esc']
 ];
 
 function deckTpl(s) {
@@ -1831,6 +1939,7 @@ function buildUI() {
     <button type="button" class="djx-tbtn set" id="djx-set" data-act="set" title="Set automático: reproduce y mezcla solo tu cola, como un reproductor (S)"><i class="fa-solid fa-circle-play"></i> <span>SET</span></button>
     <button type="button" class="djx-tbtn" id="djx-auto" data-act="auto" title="AutoDJ: cuando termina la canción mezcla con la siguiente de la cola (T)"><i class="fa-solid fa-wand-magic-sparkles"></i> AutoDJ</button>
     <button type="button" class="djx-tbtn rec" id="djx-rec" data-act="rec" title="Grabar la mezcla"><i class="fa-solid fa-circle"></i> <span>REC</span></button>
+    <button type="button" class="djx-tbtn" data-act="viz" title="Modo visualizador a pantalla completa (V)"><i class="fa-solid fa-expand"></i> <span>VISUAL</span></button>
     <button type="button" class="djx-tbtn" data-act="search"><i class="fa-solid fa-music"></i> Biblioteca</button>
     <button type="button" class="djx-tbtn" data-act="help" aria-label="Atajos de teclado">?</button>
     <button type="button" class="djx-tbtn djx-settings-btn" id="djx-settings" data-act="settings" aria-label="Configuración de tema" aria-controls="djx-theme-settings" aria-expanded="false" title="Cambiar tema"><i class="fa-solid fa-gear"></i></button>
@@ -1935,6 +2044,9 @@ function buildUI() {
           <button type="button" class="djx-tbtn" id="djx-q-repeat" data-act="qact" data-q="repeat" title="Repetir la lista al terminar"><i class="fa-solid fa-repeat"></i></button>
           <button type="button" class="djx-tbtn" data-act="qact" data-q="clear" title="Vaciar la cola"><i class="fa-solid fa-trash"></i></button>
           <select class="djx-select" id="djx-trans" title="Estilo de transición entre canciones"><option value="fade">Mezcla suave</option><option value="filter">Barrido de filtro</option><option value="cut">Corte rápido</option></select>
+          <select class="djx-select" id="djx-lists" title="Listas guardadas: elige una para cargarla"></select>
+          <button type="button" class="djx-tbtn" data-act="qsave" title="Guardar la cola actual como lista con nombre"><i class="fa-solid fa-floppy-disk"></i></button>
+          <button type="button" class="djx-tbtn" data-act="qdel" title="Borrar la lista guardada elegida"><i class="fa-solid fa-xmark"></i></button>
           <span class="djx-qinfo" id="djx-qinfo">Cola vacía</span>
         </div>
         <div class="djx-list djx-qlist" id="djx-qlist"></div>
@@ -1942,6 +2054,21 @@ function buildUI() {
     </div>
     <div class="djx-details" id="djx-details">Elige una canción con A o B para cargarla en un deck, o arrástrala sobre el deck.</div>
   </aside>
+</div>
+<div class="djx-viz" id="djx-viz" hidden>
+  <div class="djx-disc djx-viz-disc" id="djx-viz-disc"></div>
+  <div class="djx-viz-info">
+    <small>SONANDO AHORA</small>
+    <h2 id="djx-viz-title">—</h2>
+    <p id="djx-viz-artist"></p>
+    <p class="next" id="djx-viz-next"></p>
+  </div>
+  <div class="djx-viz-prog"><i id="djx-viz-bar"></i></div>
+  <div class="djx-viz-btns">
+    <button type="button" class="djx-tbtn" data-act="vizplay" aria-label="Reproducir o pausar"><i class="fa-solid fa-play" id="djx-viz-playicon"></i></button>
+    <button type="button" class="djx-tbtn" data-act="skip" aria-label="Siguiente canción"><i class="fa-solid fa-forward-step"></i></button>
+    <button type="button" class="djx-tbtn" data-act="viz" aria-label="Salir del visualizador"><i class="fa-solid fa-compress"></i> SALIR</button>
+  </div>
 </div>
 <div id="djx-toast" aria-live="polite"></div>
 <div id="djx-help" role="dialog" aria-label="Atajos de teclado"><div class="card"><h3>Atajos del modo DJ</h3>
@@ -2015,6 +2142,10 @@ const actions = {
         document.querySelectorAll('.djx-tab').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
     },
     qact: (s, b) => queueAction(b.dataset.q),
+    qsave: () => saveCurrentList(),
+    qdel: () => deleteSavedList(),
+    viz: () => toggleViz(),
+    vizplay: () => { const side = activeSetSide(); if (side) togglePlay(side); else toast('No hay nada cargado'); },
     analyzeAll: () => analyzeAll(),
     bpmflip: s => {
         const d = dj.decks[s];
@@ -2197,6 +2328,11 @@ function wireUI(root) {
         n.addEventListener('drop', e => { e.preventDefault(); dropOnQueue(e); });
     });
     updateAutoUI();
+    renderListSelect();
+    $('djx-lists').addEventListener('change', e => { if (e.target.value) loadSavedList(e.target.value); });
+    ['mousemove', 'pointerdown', 'touchstart'].forEach(ev => root.addEventListener(ev, () => { dj.vizT = performance.now(); }, { passive: true }));
+    $('djx-viz').addEventListener('dblclick', e => { if (!e.target.closest('button')) toggleViz(false); });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && dj.viz) toggleViz(false); });
 }
 
 window.addEventListener('keydown', e => {
@@ -2211,6 +2347,7 @@ window.addEventListener('keydown', e => {
         e.preventDefault();
         if (!$('djx-theme-settings').hidden) toggleThemeSettings(false);
         else if ($('djx-help').classList.contains('open')) toggleHelp(false);
+        else if (dj.viz) toggleViz(false);
         else closeDJMode();
         return;
     }
@@ -2222,7 +2359,7 @@ window.addEventListener('keydown', e => {
         c: () => syncDeck('a'), ',': () => syncDeck('b'), q: () => loopBeats('a', 4), p: () => loopBeats('b', 4),
         '1': () => hotCue('a', 0), '2': () => hotCue('a', 1), '3': () => hotCue('a', 2), '4': () => hotCue('a', 3),
         '7': () => hotCue('b', 0), '8': () => hotCue('b', 1), '9': () => hotCue('b', 2), '0': () => hotCue('b', 3),
-        t: () => actions.auto(), s: () => actions.set(), n: () => skipNext(), h: () => toggleHelp(), '?': () => toggleHelp(),
+        t: () => actions.auto(), v: () => toggleViz(), s: () => actions.set(), n: () => skipNext(), h: () => toggleHelp(), '?': () => toggleHelp(),
         e: () => $('djx-fx-echo').click(), r: () => $('djx-fx-rev').click(),
         arrowdown: () => setCross(0.5),
         enter: () => { if (!onButton) startMix(dj.vals.x < 0.5 ? 'a' : 'b', dj.vals.x < 0.5 ? 'b' : 'a'); }
@@ -2290,7 +2427,7 @@ function closeDJMode() {
     if (dj.rec) stopRecording(dj.rec);
     dj.mixCancel = true; dj.cancelAll = true;
     SIDES.forEach(s => { const d = dj.decks[s]; d.braking = false; d.preview = false; if (d.audio) d.audio.pause(); syncPlayUI(s); });
-    toggleHelp(false);
+    toggleHelp(false); toggleViz(false);
     root.classList.remove('mobile-library-open');
     dj.open = false;
     root.classList.remove('is-open'); root.setAttribute('aria-hidden', 'true');

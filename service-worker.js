@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'mp3a-shell-v18';
-const ASSET_CACHE = 'mp3a-assets-v17';
+const SHELL_CACHE = 'mp3a-shell-v19';
+const ASSET_CACHE = 'mp3a-assets-v19';
 const APP_SCOPE = self.registration.scope;
 const APP_SHELL_URLS = [
     new URL('./', APP_SCOPE).href,
@@ -13,19 +13,7 @@ const APP_SHELL_URLS = [
     new URL('./app-icon-180.png', APP_SCOPE).href,
     new URL('./app-icon-192.png', APP_SCOPE).href,
     new URL('./app-icon-512.png', APP_SCOPE).href,
-    new URL('./ICONO NEW.jpg', APP_SCOPE).href,
-    new URL('./LOGO 1.png', APP_SCOPE).href,
-    new URL('./RETRO.jpg', APP_SCOPE).href,
-    new URL('./messi.jpg', APP_SCOPE).href,
-    new URL('./PelotaDJ.png', APP_SCOPE).href,
-    new URL('./HACKER.jpg', APP_SCOPE).href,
-    new URL('./Synthwave.jpg', APP_SCOPE).href,
-    new URL('./comic.jpg', APP_SCOPE).href,
-    new URL('./background-synthwave.jpg', APP_SCOPE).href,
-    new URL('./background-synthwave-mobile.jpg', APP_SCOPE).href,
-    new URL('./background-hacker.mp4', APP_SCOPE).href,
-    new URL('./background-retro.png', APP_SCOPE).href,
-    new URL('./background-comic.jpg', APP_SCOPE).href
+    new URL('./ICONO NEW.jpg', APP_SCOPE).href
 ];
 const EXTERNAL_ORIGINS = new Set([
     'https://cdn.tailwindcss.com',
