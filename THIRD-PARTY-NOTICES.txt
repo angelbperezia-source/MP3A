@@ -1,0 +1,10 @@
+MP3 encoding
+============
+
+This application uses lamejs 1.2.1, a JavaScript MP3 encoder by Alex Zhukov.
+The encoder is distributed as a separate file (lame.min.js) under the GNU
+Lesser General Public License, version 3.0. Upstream project:
+https://github.com/zhuker/lamejs
+LAME project: https://lame.sourceforge.net/
+
+The full LGPL-3.0 license is included in LICENSE-LGPL-3.0.txt.

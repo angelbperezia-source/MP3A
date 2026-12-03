@@ -387,10 +387,8 @@
         }
 
         @media (max-width: 640px) {
-            #dj-mode,
-            #dj-mode.is-open,
             #dj-mode-button {
-                display: none !important;
+                display: inline-flex;
             }
             body {
                 padding-top: env(safe-area-inset-top, 0px);
@@ -1291,7 +1289,7 @@
             if (el) el.textContent = msg;
         }
 
-        async function ingestLocalAudioEntries(entries, sourceLabel = 'Biblioteca Local') {
+        async function ingestLocalAudioEntries(entries, sourceLabel = 'Biblioteca Local', autoPlay = true) {
             if (!entries || !entries.length) {
                 showToast('No se encontraron archivos de audio en la selección', 'fa-circle-info');
                 return;
@@ -1327,9 +1325,11 @@
             }
             setLibraryStatus(`${added} ${added === 1 ? 'canción cargada' : 'canciones cargadas'} desde "${sourceLabel}".`);
             showToast(`${added} ${added === 1 ? 'canción lista' : 'canciones listas'} para escuchar`, 'fa-music');
-            selectTrack(firstAddedIndex);
-            if (!isPlaying) {
-                togglePlay();
+            if (autoPlay) {
+                selectTrack(firstAddedIndex);
+                if (!isPlaying) {
+                    togglePlay();
+                }
             }
         }
 

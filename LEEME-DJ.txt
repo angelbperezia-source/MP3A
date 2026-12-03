@@ -1,16 +1,45 @@
-MP3 A — MODO DJ MEJORADO
+MP3 A — MODO DJ v3  (SET AUTOMATICO + DISEÑO PROPIO POR TEMA)
 
-ARCHIVOS (subir los 4 a la misma carpeta, reemplazando los anteriores)
-- index.html        (ya no trae el código viejo del DJ)
-- dj.js             (NUEVO: todo el motor del modo DJ)
-- dj.css            (NUEVO: estilos del modo DJ)
-- service-worker.js (caché v8, incluye dj.js y dj.css)
+ARCHIVOS (reemplazar en la misma carpeta que index.html; el resto no cambia)
+- dj.js              (motor del DJ: cola del set, mezcla automática, efectos por tema)
+- dj.css             (estilos: 6 diseños, uno por tema)
+- dj-mp3-encoder-worker.js y lame.min.js (codificador de grabaciones MP3)
+- LICENSE-LGPL-3.0.txt y THIRD-PARTY-NOTICES.txt (licencia y atribución del codificador)
+- service-worker.js  (caché v17, para que se actualice solo)
 
 Después de subirlos: abrir la web con conexión y recargar con Ctrl + F5.
 Si la app estaba instalada, cerrarla por completo y volver a abrirla.
 
-NOVEDADES: ecualizador de 3 bandas + filtro DJ por canal, forma de onda real
-con cuadrícula de tiempos, detección de BPM, SYNC real (tempo + compás),
-hot cues, bucles por tiempos, plato interactivo, eco y reverb, crossfader
-con 3 curvas, mezcla automática A↔B, AutoDJ, grabación de la mezcla,
-arrastrar y soltar canciones, atajos de teclado (tecla H = ayuda).
+COMO USAR EL SET (reproductor que engancha solo tu lista)
+1. Entrá al modo DJ y carga música con "Cargar música" o desde "Biblioteca Local".
+2. En la biblioteca, tocá "+" en cada canción (o "+ Toda a la cola"). También se pueden arrastrar.
+3. Abrí la pestaña "COLA DEL SET": ahí ordenás con ▲ ▼, arrastrando, o con
+   los botones de mezclar al azar / ordenar por BPM / repetir / vaciar.
+4. Elegí el estilo de transición: Mezcla suave, Barrido de filtro o Corte rápido
+   (y la duración con el selector de segundos de la mesa).
+5. Tocá "SET" (o la tecla S). Empieza por la primera y mezcla sola con la siguiente.
+   - La siguiente canción se carga y analiza (BPM) mientras suena la actual.
+   - Se sincroniza tempo y compás antes de mezclar.
+   - La barra "AHORA / SIGUE" muestra cuánto falta para la próxima mezcla.
+   - "Siguiente" (tecla N) mezcla ya con la próxima. "SET" otra vez lo detiene.
+   - Si termina la lista y "repetir" está apagado, el set se detiene solo.
+   - Sigue mezclando aunque se apague la pantalla del celu.
+La cola se guarda sola: al volver a cargar tu biblioteca se arma de nuevo.
+Las grabaciones se descargan en formato MP3.
+
+MODO CELULAR
+En teléfonos aparece automáticamente un reproductor liviano, sin platos ni visualizador.
+Usa Biblioteca para cargar canciones y ordenar la cola; los controles permiten volver,
+pausar, detener o avanzar. El botón SET inicia o desactiva Auto DJ. La tuerca permite
+cambiar el tema; sus efectos se conservan y el radar aparece solo en Hacker.
+
+DISEÑOS POR TEMA
+- Oscuro: club moderno, luces suaves que laten con el bajo, plato de vinilo con brillo; la aguja del medidor de bajos queda oculta.
+- Retro: bordes de píxel, plato octogonal, estrellitas de 8 bits en los graves.
+- Futbool: rayas celeste y blanco, cancha, pelota que gira como plato y confeti en los graves.
+- Hacker: lluvia de código, radar verde, esquinas de terminal y "glitch" en los graves.
+- Synthwave: sol retro, grilla en perspectiva y ondas neón que salen con el bajo.
+- Cómic: puntos de imprenta, rayos de viñeta y carteles POW! / BAM! / ZAP! en los graves.
+
+ATAJOS NUEVOS: S = iniciar/detener set · N = siguiente de la cola (H = ayuda completa)
+En la tuerca del encabezado del modo DJ se puede elegir cualquiera de los seis temas.
